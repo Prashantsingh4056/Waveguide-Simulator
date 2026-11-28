@@ -988,7 +988,7 @@ pre.pseudo {
     border-radius: var(--radius-sm);
     padding: 14px;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.82rem;
+    font-size: 1rem;
     color: var(--accent-2);
     line-height: 1.8;
     margin: 10px 0;
@@ -1381,4 +1381,25 @@ pre.pseudo {
     color: var(--text-main);
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.82rem;
+}
+
+
+/* Student Details CSS */
+
+.student-name {
+    color: var(--text-main);
+    font-weight: 500;
+    margin-right: 4px;
+}
+
+.student-id {
+    color: var(--accent-1);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+}
+
+.expression{
+    font-size: 20px;
+    padding: 10px;
+    justify-content: space-between;  
 }

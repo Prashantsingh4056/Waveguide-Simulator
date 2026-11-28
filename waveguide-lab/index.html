@@ -11,7 +11,7 @@
 <!-- ==================== SIDEBAR ==================== -->
 <nav class="sidebar" id="sidebar">
     <div class="sidebar-logo">
-        <div class="logo-name">⚡ WAVEGUIDE LAB</div>
+        <div class="logo-name" style="display: flex; justify-content: space-between; align-items: center; border-radius: 50px; padding-bottom: 10px;"> <img src="./images/logo.png" width="40px" alt=""> WAVEGUIDE LAB</div>
         <div class="logo-sub">ECT 307 · Microwave Engineering</div>
     </div>
 
@@ -273,17 +273,27 @@
                 <div class="card-title">Cutoff Frequency Formula</div>
             </div>
             <div class="formula-block">
-fc(m, n) = (c / 2) × √[ (m/a)² + (n/b)² ]
+            <span class="expression">f<sub>c(m, n) </sub>= (c / 2) × √[ (m/a)² + (n/b)² ]</span>
+
+<br>
+<br>
 
 Where:
   c   = 2.998 × 10⁸ m/s  (speed of light)
+  <br>
   a   = broad dimension in meters
+  <br>
   b   = narrow dimension in meters
+  <br>
   m   = mode index along a  (0, 1, 2, ...)
+  <br>
   n   = mode index along b  (0, 1, 2, ...)
 
+  <br>
+  <br>
 Constraints:
   TE modes : m ≥ 0, n ≥ 0, NOT both zero (TE₀₀ invalid)
+  <br>
   TM modes : m ≥ 1, n ≥ 1 (both indices must be non-zero)</div>
         </div>
     </section>
@@ -361,11 +371,23 @@ Constraints:
             <div class="card-header"><div class="card-title">Propagation Equations</div></div>
             <div class="formula-block">
 β  = k₀ · √[1 − (fc/f)²]           [rad/m]   — propagation constant
-vp = ω / β                           [m/s]     — phase velocity (> c)
-vg = c · √[1 − (fc/f)²]             [m/s]     — group velocity (< c)
-ZTE = η₀ / √[1 − (fc/f)²]          [Ω]       — TE wave impedance
-ZTM = η₀ · √[1 − (fc/f)²]          [Ω]       — TM wave impedance
+<br>
+<br>
+v<sub>p</sub> = ω / β                           [m/s]     — phase velocity (> c)
+<br>
+<br>
+v<sub>g</sub> = c · √[1 − (fc/f)²]             [m/s]     — group velocity (< c)
+<br>
+<br>
+Z<sub>TE</sub> = η₀ / √[1 − (fc/f)²]          [Ω]       — TE wave impedance
+<br>
+<br>
+Z<sub>TM</sub> = η₀ · √[1 − (fc/f)²]          [Ω]       — TM wave impedance
+<br>
+<br>
 α  = k₀ · √[(fc/f)² − 1]           [Np/m]    — attenuation (evanescent only)
+<br>
+<br>
 
 Verification: vp × vg = c²  (for all propagating modes)</div>
         </div>
@@ -920,6 +942,17 @@ As f >> fc:
                 <li><strong>Option 1 — VS Code Live Server:</strong> Open the <code>waveguide-lab/</code> folder in VS Code → Install the Live Server extension → Right-click <code>index.html</code> → "Open with Live Server"</li>
                 <li><strong>Option 2 — Direct browser:</strong> Double-click <code>index.html</code> in Windows Explorer. All features work without a server (no external API calls).</li>
                 <li><strong>Option 3 — Python HTTP server:</strong> Run <code>python -m http.server 8080</code> in the <code>waveguide-lab/</code> directory → Open <code>http://localhost:8080</code></li>
+            </ul>
+        </div>
+
+        <div class="card spacer">
+            <div class="card-header"><div class="card-title">Team Members: </div></div>
+            <ul class="ds-list">
+                <li><span class="student-name"> 🔵 Name: Prashant Singh </span> , ID: <span class="student-id">2024KUEC2051</span></li>
+                <li><span class="student-name"> 🔵 Name: Priyanshu </span> , ID: <span class="student-id">2024KUEC2031</span></li>
+                <li><span class="student-name"> 🔵 Name: Ankit Kumar </span> , ID: <span class="student-id">2024KUEC2032</span></li>
+                <li><span class="student-name"> 🔵 Name: Bhanu Saran </span> , ID: <span class="student-id">2024KUEC2008</span></li>
+                <li><span class="student-name"> 🔵 Name: Fifth Team Member </span> , ID: <span class="student-id">2024KUEC20__</span></li>
             </ul>
         </div>
     </section>
