@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waveguide Lab — ECT 307 Microwave Engineering</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ==================== SIDEBAR ==================== -->
+<nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-name">⚡ WAVEGUIDE LAB</div>
+        <div class="logo-sub">ECT 307 · Microwave Engineering</div>
+    </div>
+
+    <div class="nav-section-title">Navigation</div>
+
+    <div class="nav-item active" data-section="dashboard">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Dashboard</span>
+    </div>
+    <div class="nav-item" data-section="configuration">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">Waveguide Config</span>
+    </div>
+    <div class="nav-item" data-section="mode-analysis">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Mode Analysis</span>
+    </div>
+    <div class="nav-item" data-section="propagation">
+        <span class="nav-icon">📡</span>
+        <span class="nav-label">Propagation</span>
+    </div>
+    <div class="nav-item" data-section="frequency-explorer">
+        <span class="nav-icon">🔭</span>
+        <span class="nav-label">Frequency Explorer</span>
+    </div>
+    <div class="nav-item" data-section="simulator-3d">
+        <span class="nav-icon">🧊</span>
+        <span class="nav-label">3D EM Field Simulator</span>
+    </div>
+    <div class="nav-item" data-section="search-filter">
+        <span class="nav-icon">🔍</span>
+        <span class="nav-label">Search &amp; Filter</span>
+    </div>
+    <div class="nav-item" data-section="algorithm">
+        <span class="nav-icon">🧮</span>
+        <span class="nav-label">Algorithm Analysis</span>
+    </div>
+    <div class="nav-item" data-section="about">
+        <span class="nav-icon">📖</span>
+        <span class="nav-label">About / Docs</span>
+    </div>
+
+    <div class="sidebar-footer">
+        B.Tech ECE · 2024–25<br>
+        ECT 307 Assignment
+    </div>
+</nav>
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+<!-- ==================== TOP BAR ==================== -->
+<header class="topbar">
+    <button class="hamburger-btn" id="btn-hamburger" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+    </button>
+    <div class="topbar-title">Rectangular Waveguide Analysis Platform</div>
+    <span id="current-section-title"></span>
+    <div class="topbar-spacer"></div>
+    <span id="status-freq" title="Current operating frequency">f = — GHz</span>
+    <span id="status-msg" class="status-msg status-info">Ready</span>
+    <button class="btn btn-ghost" id="btn-reset-nav" title="Reset all inputs">↺ Reset</button>
+</header>
+
+<!-- ==================== MAIN CONTENT ==================== -->
+<main class="main-content">
+
+    <!-- ============ SECTION: DASHBOARD ============ -->
+    <section id="section-dashboard" class="section active-section">
+        <div class="section-header">
+            <h2><span class="icon">🏠</span> Dashboard</h2>
+            <p>Overview of waveguide analysis. Configure parameters below and click <strong>Run Analysis</strong>.</p>
+        </div>
+
+        <!-- Quick Input + Run -->
+        <div class="card" style="margin-bottom:20px">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Quick Configuration</div>
+                    <div class="card-subtitle">Enter waveguide parameters and run the full analysis.</div>
+                </div>
+            </div>
+            <div class="input-grid">
+                <div class="input-group">
+                    <label>Broad Dimension (a) <span class="unit">mm</span>
+                        <span class="info-icon" title="The wider inner dimension of the waveguide cross-section. For standard X-band WR-90: 22.86 mm.">?</span>
+                    </label>
+                    <input type="number" id="input-a" min="0.001" step="0.01" placeholder="22.86">
+                    <span class="input-hint">Must be &gt; b (narrow dimension)</span>
+                </div>
+                <div class="input-group">
+                    <label>Narrow Dimension (b) <span class="unit">mm</span>
+                        <span class="info-icon" title="The shorter inner dimension. For WR-90: 10.16 mm.">?</span>
+                    </label>
+                    <input type="number" id="input-b" min="0.001" step="0.01" placeholder="10.16">
+                    <span class="input-hint">Must be &lt; a</span>
+                </div>
+                <div class="input-group">
+                    <label>Operating Frequency (f) <span class="unit">GHz</span>
+                        <span class="info-icon" title="The signal frequency being transmitted through the waveguide.">?</span>
+                    </label>
+                    <input type="number" id="input-f" min="0.001" step="0.1" placeholder="10">
+                    <span class="input-hint">Determines propagating vs evanescent modes</span>
+                </div>
+                <div class="input-group">
+                    <label>Max m Index
+                        <span class="info-icon" title="Maximum index along the broad (a) dimension. Integer ≥ 1.">?</span>
+                    </label>
+                    <input type="number" id="input-mmax" min="1" max="20" step="1" placeholder="5">
+                    <span class="input-hint">Positive integer</span>
+                </div>
+                <div class="input-group">
+                    <label>Max n Index
+                        <span class="info-icon" title="Maximum index along the narrow (b) dimension. Integer ≥ 1.">?</span>
+                    </label>
+                    <input type="number" id="input-nmax" min="1" max="20" step="1" placeholder="5">
+                    <span class="input-hint">Positive integer</span>
+                </div>
+            </div>
+            <div id="validation-errors"></div>
+            <div class="btn-row">
+                <button class="btn btn-primary" id="btn-run">▶ Run Analysis</button>
+                <button class="btn btn-secondary" id="btn-generate">⚡ Generate Modes</button>
+                <button class="btn btn-warning" id="btn-example">📋 Load Example</button>
+                <button class="btn btn-danger" id="btn-reset">↺ Reset Inputs</button>
+                <button class="btn btn-ghost" id="btn-export-csv">⬇ Export CSV</button>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="metric-grid">
+            <div class="metric-card mc-dominant">
+                <div class="metric-label">Dominant Mode</div>
+                <div class="metric-value" id="card-dominant">—</div>
+            </div>
+            <div class="metric-card mc-freq">
+                <div class="metric-label">Operating Freq</div>
+                <div class="metric-value" id="card-op-freq">—</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Total Modes</div>
+                <div class="metric-value" id="card-total-modes">—</div>
+            </div>
+            <div class="metric-card mc-prop">
+                <div class="metric-label">Propagating</div>
+                <div class="metric-value" id="card-propagating">—</div>
+            </div>
+            <div class="metric-card mc-evan">
+                <div class="metric-label">Evanescent</div>
+                <div class="metric-value" id="card-evanescent">—</div>
+            </div>
+            <div class="metric-card mc-cutoff">
+                <div class="metric-label">At Cutoff</div>
+                <div class="metric-value" id="card-at-cutoff">—</div>
+            </div>
+        </div>
+
+        <!-- Dominant mode + First 5 -->
+        <div class="two-col">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">⭐ Dominant Mode</div>
+                </div>
+                <div id="dominant-detail">
+                    <p class="muted">Run analysis to identify the dominant mode.</p>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">🏆 First Five Modes (by f_c)</div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th><th>Mode</th><th>Type</th><th>f_c (GHz)</th><th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="first5-table-body">
+                            <tr><td colspan="5" class="empty-state">No data — run analysis.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="spacer"></div>
+
+        <!-- Cutoff Chart -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📊 Cutoff Frequency Chart</div>
+                <div class="card-subtitle">Bar height = cutoff frequency. Dashed line = operating frequency.</div>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="cutoff-chart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ SECTION: CONFIGURATION ============ -->
+    <section id="section-configuration" class="section">
+        <div class="section-header">
+            <h2><span class="icon">⚙️</span> Waveguide Configuration</h2>
+            <p>Detailed configuration panel and waveguide geometry visualization.</p>
+        </div>
+
+        <div class="two-col">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Input Parameters</div>
+                </div>
+                <div class="input-grid">
+                    <!-- Inputs are shared via same IDs — these are display labels -->
+                    <div class="input-group">
+                        <label>a — Broad dimension <span class="unit">mm</span></label>
+                        <div style="font-family:monospace;font-size:1.1rem;color:var(--accent-1)" id="cfg-a">22.86 mm</div>
+                    </div>
+                    <div class="input-group">
+                        <label>b — Narrow dimension <span class="unit">mm</span></label>
+                        <div style="font-family:monospace;font-size:1.1rem;color:var(--accent-2)" id="cfg-b">10.16 mm</div>
+                    </div>
+                    <div class="input-group">
+                        <label>f — Operating frequency <span class="unit">GHz</span></label>
+                        <div style="font-family:monospace;font-size:1.1rem;color:var(--warning)" id="cfg-f">10 GHz</div>
+                    </div>
+                    <div class="input-group">
+                        <label>m_max</label>
+                        <div style="font-family:monospace;font-size:1.1rem;color:var(--text-main)" id="cfg-mmax">5</div>
+                    </div>
+                    <div class="input-group">
+                        <label>n_max</label>
+                        <div style="font-family:monospace;font-size:1.1rem;color:var(--text-main)" id="cfg-nmax">5</div>
+                    </div>
+                </div>
+                <div style="margin-top:16px">
+                    <div class="card-title" style="margin-bottom:10px">Waveguide Properties</div>
+                    <div class="about-param"><strong>Standard:</strong> WR-90 (X-band) reference geometry</div>
+                    <div class="about-param"><strong>Frequency band:</strong> 8.2 – 12.4 GHz (for WR-90)</div>
+                    <div class="about-param"><strong>Speed of light (c):</strong> 2.998 × 10⁸ m/s</div>
+                    <div class="about-param"><strong>Free-space impedance (η₀):</strong> 376.73 Ω</div>
+                    <div class="about-param"><strong>Constraint:</strong> a &gt; b (required for standard TE₁₀ dominance)</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Geometry Visualization</div>
+                </div>
+                <div class="svg-wrap">
+                    <svg id="waveguide-svg-cfg" width="100%" height="260"></svg>
+                </div>
+                <div style="margin-top:12px;font-size:0.8rem;color:var(--text-muted)">
+                    Cross-section view. Wave propagates along z-axis (into the page).
+                </div>
+            </div>
+        </div>
+
+        <div class="card spacer">
+            <div class="card-header">
+                <div class="card-title">Cutoff Frequency Formula</div>
+            </div>
+            <div class="formula-block">
+fc(m, n) = (c / 2) × √[ (m/a)² + (n/b)² ]
+
+Where:
+  c   = 2.998 × 10⁸ m/s  (speed of light)
+  a   = broad dimension in meters
+  b   = narrow dimension in meters
+  m   = mode index along a  (0, 1, 2, ...)
+  n   = mode index along b  (0, 1, 2, ...)
+
+Constraints:
+  TE modes : m ≥ 0, n ≥ 0, NOT both zero (TE₀₀ invalid)
+  TM modes : m ≥ 1, n ≥ 1 (both indices must be non-zero)</div>
+        </div>
+    </section>
+
+    <!-- ============ SECTION: MODE ANALYSIS ============ -->
+    <section id="section-mode-analysis" class="section">
+        <div class="section-header">
+            <h2><span class="icon">📊</span> Mode Analysis</h2>
+            <p>All generated TE and TM modes sorted by cutoff frequency (Merge Sort).</p>
+        </div>
+
+        <!-- Mode counts -->
+        <div class="metric-grid" style="grid-template-columns:repeat(3,1fr);max-width:480px;margin-bottom:20px">
+            <div class="metric-card">
+                <div class="metric-label">TE Modes</div>
+                <div class="metric-value" id="count-te">—</div>
+            </div>
+            <div class="metric-card mc-prop">
+                <div class="metric-label">TM Modes</div>
+                <div class="metric-value" id="count-tm">—</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Total</div>
+                <div class="metric-value" id="count-total">—</div>
+            </div>
+        </div>
+
+        <!-- Degenerate Modes -->
+        <div class="card" style="margin-bottom:16px">
+            <div class="card-header">
+                <div class="card-title">Degenerate Modes
+                    <span class="info-icon" title="Modes with nearly identical cutoff frequencies (within 10 MHz tolerance).">?</span>
+                </div>
+            </div>
+            <div id="degenerate-info"><p class="muted">Run analysis to detect degenerate modes.</p></div>
+        </div>
+
+        <!-- Mode Table -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">All Generated Modes</div>
+                <div class="card-subtitle">Sorted by cutoff frequency (ascending) using Merge Sort.</div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mode</th>
+                            <th>Type</th>
+                            <th>m</th>
+                            <th>n</th>
+                            <th>Cutoff Freq (GHz)
+                                <span class="info-icon" title="fc = (c/2)√[(m/a)²+(n/b)²]">?</span>
+                            </th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="mode-table-body">
+                        <tr><td colspan="6" class="empty-state">Configure parameters and run analysis.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ SECTION: PROPAGATION ============ -->
+    <section id="section-propagation" class="section">
+        <div class="section-header">
+            <h2><span class="icon">📡</span> Propagation Analysis</h2>
+            <p>Detailed propagation parameters for all modes at the configured operating frequency.</p>
+        </div>
+
+        <!-- Propagation formulas reference -->
+        <div class="card" style="margin-bottom:16px">
+            <div class="card-header"><div class="card-title">Propagation Equations</div></div>
+            <div class="formula-block">
+β  = k₀ · √[1 − (fc/f)²]           [rad/m]   — propagation constant
+vp = ω / β                           [m/s]     — phase velocity (> c)
+vg = c · √[1 − (fc/f)²]             [m/s]     — group velocity (< c)
+ZTE = η₀ / √[1 − (fc/f)²]          [Ω]       — TE wave impedance
+ZTM = η₀ · √[1 − (fc/f)²]          [Ω]       — TM wave impedance
+α  = k₀ · √[(fc/f)² − 1]           [Np/m]    — attenuation (evanescent only)
+
+Verification: vp × vg = c²  (for all propagating modes)</div>
+        </div>
+
+        <!-- Propagation Table -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">Propagation Parameters</div>
+                <div class="card-subtitle">Evanescent modes show α (attenuation constant). — = not applicable.</div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mode</th>
+                            <th>β (rad/m) / α (Np/m)</th>
+                            <th>v<sub>p</sub> (m/s)</th>
+                            <th>v<sub>g</sub> (m/s)</th>
+                            <th>Wave Impedance (Ω)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="prop-table-body">
+                        <tr><td colspan="6" class="empty-state">Run analysis to populate propagation data.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Notable modes -->
+        <div class="two-col spacer">
+            <div class="card">
+                <div class="card-header"><div class="card-title">Highest Phase Velocity</div></div>
+                <div id="highest-vp-info"><p class="muted">Run analysis.</p></div>
+            </div>
+            <div class="card">
+                <div class="card-header"><div class="card-title">Lowest Group Velocity</div></div>
+                <div id="lowest-vg-info"><p class="muted">Run analysis.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ SECTION: FREQUENCY EXPLORER ============ -->
+    <section id="section-frequency-explorer" class="section">
+        <div class="section-header">
+            <h2><span class="icon">🔭</span> Frequency Explorer</h2>
+            <p>Drag the slider to change the operating frequency and see modes transition dynamically.</p>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">Operating Frequency Sweep</div>
+            </div>
+            <div class="sweep-range-row" style="margin-bottom:10px">
+                <label>Min:</label>
+                <input type="number" id="sweep-min-input" min="0.1" step="0.5" value="1">
+                <label>GHz &nbsp;&nbsp; Max:</label>
+                <input type="number" id="sweep-max-input" min="1" step="1" value="30">
+                <label>GHz</label>
+            </div>
+            <div class="sweep-controls">
+                <label>Frequency:</label>
+                <input type="range" id="sweep-slider" min="0.1" max="30" step="0.05" value="10">
+                <span class="sweep-freq-display" id="sweep-freq-label">10.00 GHz</span>
+            </div>
+
+            <div class="sweep-stats-grid">
+                <div class="sweep-stat">
+                    <div class="sweep-stat-label">Propagating</div>
+                    <div class="sweep-stat-value" id="sweep-prop-count">—</div>
+                </div>
+                <div class="sweep-stat">
+                    <div class="sweep-stat-label">Evanescent</div>
+                    <div class="sweep-stat-value" id="sweep-evan-count">—</div>
+                </div>
+                <div class="sweep-stat">
+                    <div class="sweep-stat-label">Dominant Mode</div>
+                    <div class="sweep-stat-value" id="sweep-dominant">—</div>
+                </div>
+                <div class="sweep-stat">
+                    <div class="sweep-stat-label">β (dom.)</div>
+                    <div class="sweep-stat-value" id="sweep-beta">—</div>
+                </div>
+                <div class="sweep-stat">
+                    <div class="sweep-stat-label">vp (dom.)</div>
+                    <div class="sweep-stat-value" id="sweep-vp">—</div>
+                </div>
+                <div class="sweep-stat">
+                    <div class="sweep-stat-label">vg (dom.)</div>
+                    <div class="sweep-stat-value" id="sweep-vg">—</div>
+                </div>
+                <div class="sweep-stat">
+                    <div class="sweep-stat-label">Z (dom.)</div>
+                    <div class="sweep-stat-value" id="sweep-Z">—</div>
+                </div>
+            </div>
+
+            <div class="chart-wrap chart-sweep">
+                <canvas id="sweep-chart"></canvas>
+            </div>
+
+            <div class="spacer"></div>
+            <div class="card-title" style="margin-bottom:8px">Mode Cutoff Positions</div>
+            <div class="chart-wrap chart-sm">
+                <canvas id="dot-chart"></canvas>
+            </div>
+
+            <div class="spacer"></div>
+            <div class="card-title" style="margin-bottom:8px">Live Mode Status at Sweep Frequency</div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mode</th>
+                            <th>f<sub>c</sub> (GHz)</th>
+                            <th>β (rad/m) / α (Np/m)</th>
+                            <th>v<sub>p</sub> (m/s)</th>
+                            <th>v<sub>g</sub> (m/s)</th>
+                            <th>Z (Ω)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sweep-mode-table-body">
+                        <tr><td colspan="7" class="empty-state">Adjust frequency or run analysis.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ SECTION: 3D EM FIELD SIMULATOR ============ -->
+    <section id="section-simulator-3d" class="section">
+        <div class="section-header">
+            <h2><span class="icon">🧊</span> 3D EM Field Simulator</h2>
+            <p>Interactive 3D electromagnetic field visualization in a rectangular waveguide (Three.js + Maxwell modal equations).</p>
+        </div>
+
+        <!-- Top Controls Bar -->
+        <div class="card sim-controls-card">
+            <div class="sim-controls-grid">
+                <div class="filter-group">
+                    <label>Mode</label>
+                    <select id="sim-mode-select"></select>
+                </div>
+                <div class="filter-group">
+                    <label>Field</label>
+                    <select id="sim-field-type">
+                        <option value="E">E-Field (Electric)</option>
+                        <option value="H">H-Field (Magnetic)</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Component</label>
+                    <select id="sim-component-select">
+                        <option value="mag">|E| Magnitude</option>
+                        <option value="Ex">Ex</option>
+                        <option value="Ey">Ey</option>
+                        <option value="Ez">Ez</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Length L (mm)</label>
+                    <input type="number" id="sim-length-input" value="100" min="20" max="500" step="10">
+                </div>
+                <div class="filter-group">
+                    <label>Speed</label>
+                    <select id="sim-speed-select">
+                        <option value="45">0.5× (Slow)</option>
+                        <option value="90" selected>1× (Normal)</option>
+                        <option value="180">2× (Fast)</option>
+                        <option value="300">3.3× (Rapid)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="sim-playback-row">
+                <div class="btn-row" style="margin-top:0">
+                    <button class="btn btn-primary" id="sim-btn-play">▶ Play</button>
+                    <button class="btn btn-secondary" id="sim-btn-pause">⏸ Pause</button>
+                    <button class="btn btn-danger" id="sim-btn-stop">⏹ Stop</button>
+                    <button class="btn btn-warning" id="sim-btn-reset">↺ Reset</button>
+                    <button class="btn btn-ghost" id="sim-btn-reset-view">🎥 Reset View</button>
+                </div>
+
+                <div class="sim-phase-wrap">
+                    <label for="sim-phase-slider">Phase:</label>
+                    <input type="range" id="sim-phase-slider" min="0" max="360" step="1" value="0">
+                    <span class="mono sim-phase-val" id="sim-phase-val">0°</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3D Viewport + Side Panel -->
+        <div class="sim-main-grid spacer">
+            <!-- 3D Canvas Card -->
+            <div class="card sim-viewport-card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">3D Waveguide Field Distribution</div>
+                        <div class="card-subtitle">Drag to rotate · Scroll to zoom · Right-drag to pan</div>
+                    </div>
+                    <span id="sim-evanescent-badge" class="status-badge status-prop">Propagating</span>
+                </div>
+                <div class="sim-canvas-stage">
+                    <div id="sim-3d-container" class="sim-3d-container"></div>
+                    <!-- CST-style Rainbow Color Ramp Legend -->
+                    <div class="sim-colorbar-panel">
+                        <div class="sim-colorbar-unit" id="sim-colorbar-unit">V/m</div>
+                        <div class="sim-colorbar-max" id="sim-colorbar-max">—</div>
+                        <div class="sim-colorbar-bar"></div>
+                        <div class="sim-colorbar-mid" id="sim-colorbar-mid">—</div>
+                        <div class="sim-colorbar-min" id="sim-colorbar-min">0</div>
+                    </div>
+                </div>
+                <div id="sim-evanescent-note" class="sim-evan-note" style="display:none">
+                    ⚠ Below cutoff (f &lt; f<sub>c</sub>): Wave is evanescent and decays exponentially along +z as e<sup>−αz</sup>.
+                </div>
+            </div>
+
+            <!-- Right Column: 2D Heatmap + Parameters -->
+            <div class="sim-side-col">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">2D Cross-Section Heatmap</div>
+                            <div class="card-subtitle">Transverse x–y plane at z = <span id="sim-zslice-mm">0.0</span> mm</div>
+                        </div>
+                    </div>
+                    <div class="sim-heatmap-wrap">
+                        <div class="sim-heatmap-y-label">y (0 → <span id="sim-hm-b">10.16</span> mm)</div>
+                        <canvas id="sim-heatmap-canvas" width="280" height="140"></canvas>
+                        <div class="sim-heatmap-x-label">x (0 → <span id="sim-hm-a">22.86</span> mm)</div>
+                    </div>
+                    <div class="sim-zslice-row">
+                        <label for="sim-zslice-slider">z-Slice:</label>
+                        <input type="range" id="sim-zslice-slider" min="0" max="1" step="0.01" value="0">
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Modal &amp; Propagation Parameters</div>
+                    </div>
+                    <div class="sim-params-list">
+                        <div class="sim-param-row"><span>Selected Mode</span><strong id="sim-param-mode">—</strong></div>
+                        <div class="sim-param-row"><span>Dimensions (a × b × L)</span><strong id="sim-param-dims">—</strong></div>
+                        <div class="sim-param-row"><span>Operating Freq (f)</span><strong id="sim-param-freq">—</strong></div>
+                        <div class="sim-param-row"><span>Cutoff Freq (f<sub>c</sub>)</span><strong id="sim-param-fc">—</strong></div>
+                        <div class="sim-param-row"><span>Propagation Const (β)</span><strong id="sim-param-beta">—</strong></div>
+                        <div class="sim-param-row"><span>Attenuation Const (α)</span><strong id="sim-param-alpha">—</strong></div>
+                        <div class="sim-param-row"><span>Guide Wavelength (λ<sub>g</sub>)</span><strong id="sim-param-lambdag">—</strong></div>
+                        <div class="sim-param-row"><span>Status</span><strong id="sim-param-status">—</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ SECTION: SEARCH & FILTER ============ -->
+    <section id="section-search-filter" class="section">
+        <div class="section-header">
+            <h2><span class="icon">🔍</span> Search &amp; Filter</h2>
+            <p>Search modes by name (Linear Search, O(N)) or filter by type, status, and frequency range.</p>
+        </div>
+
+        <!-- Search by Name -->
+        <div class="card" style="margin-bottom:16px">
+            <div class="card-header">
+                <div class="card-title">Search by Mode Name</div>
+                <div class="card-subtitle">Linear Search — O(N) · Case insensitive · Exact match</div>
+            </div>
+            <div class="search-row">
+                <div class="search-input-wrap">
+                    <input type="text" id="search-input" placeholder="e.g. TE10, TM11, TE20 …" autocomplete="off">
+                </div>
+                <button class="btn btn-primary" id="btn-search">🔍 Search</button>
+            </div>
+            <div id="search-result"></div>
+        </div>
+
+        <!-- Filters -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">Filter Modes</div>
+                <div class="card-subtitle">All filters combine — O(N) per filter pass.</div>
+            </div>
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label>Mode Type</label>
+                    <select id="filter-type">
+                        <option value="All">All</option>
+                        <option value="TE">TE only</option>
+                        <option value="TM">TM only</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Propagation Status</label>
+                    <select id="filter-status">
+                        <option value="All">All</option>
+                        <option value="Propagating">Propagating</option>
+                        <option value="Evanescent">Evanescent</option>
+                        <option value="At Cutoff">At Cutoff</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Min f_c (GHz)</label>
+                    <input type="number" id="filter-min-ghz" placeholder="e.g. 5" min="0" step="0.1">
+                </div>
+                <div class="filter-group">
+                    <label>Max f_c (GHz)</label>
+                    <input type="number" id="filter-max-ghz" placeholder="e.g. 20" min="0" step="0.1">
+                </div>
+                <button class="btn btn-primary" id="btn-apply-filter" style="align-self:flex-end">▶ Apply</button>
+                <button class="btn btn-ghost" id="btn-clear-filter" style="align-self:flex-end">✕ Clear</button>
+            </div>
+
+            <div id="filter-result-info"></div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mode</th><th>Type</th><th>m</th><th>n</th>
+                            <th>Cutoff Freq (GHz)</th><th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="filter-table-body">
+                        <!-- populated by runFilter() / clearFilters() -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ SECTION: ALGORITHM ANALYSIS ============ -->
+    <section id="section-algorithm" class="section">
+        <div class="section-header">
+            <h2><span class="icon">🧮</span> Algorithm Analysis</h2>
+            <p>Detailed explanation of data structures and algorithms implemented in this application.</p>
+        </div>
+
+        <!-- Merge Sort -->
+        <div class="algo-grid">
+            <div class="algo-card">
+                <div class="algo-name">① Merge Sort — Mode Sorting</div>
+                <div class="algo-desc">
+                    Used to sort all generated mode records in ascending order of cutoff frequency.
+                    <code>Array.sort()</code> is <strong>not</strong> used — the algorithm is implemented manually
+                    via <code>mergeSort()</code> and <code>merge()</code> functions in <code>algorithms.js</code>.
+                </div>
+                <table class="complexity-table">
+                    <tr><td>Best Case</td>   <td>O(N log N)</td></tr>
+                    <tr><td>Average Case</td><td>O(N log N)</td></tr>
+                    <tr><td>Worst Case</td>  <td>O(N log N)</td></tr>
+                    <tr><td>Space</td>       <td>O(N)</td></tr>
+                    <tr><td>Stable?</td>     <td>Yes</td></tr>
+                </table>
+                <div class="algo-stats">
+                    <div class="algo-stat-item">Modes sorted: <strong id="algo-sort-count">—</strong></div>
+                    <div class="algo-stat-item">Sort time: <strong id="algo-sort-time">—</strong></div>
+                </div>
+                <div class="card-title" style="margin-top:14px;margin-bottom:4px">First 5 Modes (after sort):</div>
+                <ul id="algo-first5"><li class="muted">Run analysis to populate.</li></ul>
+                <pre class="pseudo">function mergeSort(arr, compareFn):
+    if arr.length &lt;= 1: return arr
+    mid   = floor(arr.length / 2)
+    left  = mergeSort(arr[0..mid],  compareFn)
+    right = mergeSort(arr[mid..end], compareFn)
+    return merge(left, right, compareFn)
+
+function merge(left, right, compareFn):
+    result = []
+    i = 0, j = 0
+    while i &lt; left.length AND j &lt; right.length:
+        if compareFn(left[i], right[j]) &lt;= 0:
+            result.push(left[i++])
+        else:
+            result.push(right[j++])
+    append remaining elements
+    return result</pre>
+            </div>
+
+            <div class="algo-card">
+                <div class="algo-name">② Linear Search — Mode Lookup</div>
+                <div class="algo-desc">
+                    Used in the Search section to find a mode by its exact name.
+                    Iterates through every element until a match is found or the array is exhausted.
+                </div>
+                <table class="complexity-table">
+                    <tr><td>Best Case</td>   <td>O(1) — first element</td></tr>
+                    <tr><td>Average Case</td><td>O(N)</td></tr>
+                    <tr><td>Worst Case</td>  <td>O(N)</td></tr>
+                    <tr><td>Space</td>       <td>O(1)</td></tr>
+                </table>
+                <pre class="pseudo">function linearSearch(modes, target):
+    target = normalize(target)   // uppercase, trim
+    for i = 0 to modes.length - 1:
+        if modes[i].modeName == target:
+            return { found: true, mode: modes[i], index: i }
+    return { found: false, mode: null, index: -1 }</pre>
+            </div>
+
+            <div class="algo-card">
+                <div class="algo-name">③ Mode Generation — Nested Loop</div>
+                <div class="algo-desc">
+                    Two nested for-loops enumerate all (m, n) combinations for TE and TM modes.
+                    A JavaScript <code>Set</code> acts as a hash-based duplicate guard with O(1) amortized lookup.
+                </div>
+                <table class="complexity-table">
+                    <tr><td>Time</td> <td>O(M × N)</td></tr>
+                    <tr><td>Space</td><td>O(M × N)</td></tr>
+                    <tr><td>Duplicate guard</td><td>Set — O(1) amortized</td></tr>
+                </table>
+                <pre class="pseudo">for m = 0 to mMax:
+  for n = 0 to nMax:
+    // TE validity check
+    if m == 0 AND n == 0: continue   // TE₀₀ invalid
+    key = "TE_" + m + "_" + n
+    if key in seen: continue
+    seen.add(key)
+    fc = (c/2) × √[(m/a)² + (n/b)²]
+    modes.push({ modeName, type:"TE", m, n, fc })
+
+for m = 1 to mMax:        // TM: m ≥ 1, n ≥ 1
+  for n = 1 to nMax:
+    key = "TM_" + m + "_" + n
+    if key in seen: continue
+    seen.add(key)
+    fc = (c/2) × √[(m/a)² + (n/b)²]
+    modes.push({ modeName, type:"TM", m, n, fc })</pre>
+            </div>
+
+            <div class="algo-card">
+                <div class="algo-name">④ Filtering — Array Filter</div>
+                <div class="algo-desc">
+                    Each filter pass traverses all N mode records in O(N) and collects matching elements.
+                    Multiple filters are composed in a single pass via <code>combinedFilter()</code>.
+                </div>
+                <table class="complexity-table">
+                    <tr><td>Single filter</td><td>O(N)</td></tr>
+                    <tr><td>Combined filter</td><td>O(N) — single pass</td></tr>
+                    <tr><td>Space</td><td>O(K)  K = matches</td></tr>
+                </table>
+                <pre class="pseudo">function combinedFilter(modes, opts):
+    result = []
+    for each mode m in modes:
+        if opts.type   != 'All' AND m.type != opts.type:   skip
+        if opts.status != 'All' AND m.status != opts.status: skip
+        if opts.minHz defined AND m.fc &lt; opts.minHz:        skip
+        if opts.maxHz defined AND m.fc &gt; opts.maxHz:        skip
+        result.push(m)
+    return result</pre>
+            </div>
+        </div>
+
+        <!-- Data Structures -->
+        <div class="card spacer">
+            <div class="card-header"><div class="card-title">Data Structures Used</div></div>
+            <ul class="ds-list">
+                <li>
+                    <strong>Array of Objects</strong> — Primary data store for all mode records.
+                    Each object holds: <code>modeName, type, m, n, cutoffFrequencyHz, cutoffFrequencyGHz,
+                    propagationStatus, beta, alpha, phaseVelocity, groupVelocity, waveImpedance, vpvgProduct</code>.
+                </li>
+                <li>
+                    <strong>Set (Hash Set)</strong> — Used during mode generation to prevent duplicate entries
+                    with O(1) amortized insert and lookup. Key format: <code>"TE_m_n"</code> or <code>"TM_m_n"</code>.
+                </li>
+                <li>
+                    <strong>JavaScript Object (AppState)</strong> — Acts as a global state store holding raw inputs,
+                    SI-converted values, raw/sorted/computed mode arrays, summary statistics, and UI state.
+                </li>
+                <li>
+                    <strong>Closure / Module Pattern</strong> — Each JS file exposes a namespace object on <code>window</code>
+                    (e.g., <code>window.WGCalc</code>, <code>window.WGModes</code>) to encapsulate related functions
+                    without a module bundler.
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ============ SECTION: ABOUT ============ -->
+    <section id="section-about" class="section">
+        <div class="section-header">
+            <h2><span class="icon">📖</span> About / Documentation</h2>
+            <p>Reference formulas, physical relationships, and application documentation.</p>
+        </div>
+
+        <div class="about-grid">
+            <div class="card">
+                <div class="card-header"><div class="card-title">Current Configuration</div></div>
+                <div class="about-param"><strong>a:</strong> <span id="about-a">22.86 mm</span></div>
+                <div class="about-param"><strong>b:</strong> <span id="about-b">10.16 mm</span></div>
+                <div class="about-param"><strong>f:</strong> <span id="about-f">10 GHz</span></div>
+                <div class="about-param"><strong>c:</strong> 2.998 × 10⁸ m/s</div>
+                <div class="about-param"><strong>η₀:</strong> 376.730 Ω</div>
+                <div class="about-param" style="margin-top:12px"><strong>Reference (WR-90 at 10 GHz):</strong></div>
+                <div class="about-param">TE₁₀ → f_c ≈ 6.56 GHz → <span class="status-badge status-prop">Propagating</span></div>
+                <div class="about-param">TE₂₀ → f_c ≈ 13.11 GHz → <span class="status-badge status-evan">Evanescent</span></div>
+                <div class="about-param">TE₀₁ → f_c ≈ 14.75 GHz → <span class="status-badge status-evan">Evanescent</span></div>
+                <div class="about-param">TE₁₁, TM₁₁ → f_c ≈ 16.15 GHz → <span class="status-badge status-evan">Evanescent</span></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><div class="card-title">Physical Relationships</div></div>
+                <div class="formula-block">
+vp × vg = c²                      (all propagating modes)
+vp > c  always (phase velocity)
+vg < c  always (group velocity)
+
+As f → fc⁺:
+  vp → ∞  (phase velocity diverges)
+  vg → 0  (group velocity vanishes)
+  β  → 0
+
+As f >> fc:
+  vp → c, vg → c  (approaches TEM)</div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><div class="card-title">TE vs TM Modes</div></div>
+                <ul class="ds-list">
+                    <li><strong>TE (Transverse Electric):</strong> E_z = 0 — no electric field component in the propagation direction. Defined by H_z. Valid for m+n > 0 (TE₀₀ does not exist).</li>
+                    <li><strong>TM (Transverse Magnetic):</strong> H_z = 0 — no magnetic field component in propagation direction. Defined by E_z. Requires m ≥ 1 AND n ≥ 1 (TM₁₀, TM₀₁ do not exist).</li>
+                    <li><strong>Dominant Mode:</strong> The mode with the lowest cutoff frequency. For a > b, this is always TE₁₀.</li>
+                    <li><strong>Degenerate Modes:</strong> TE_mn and TM_mn with same (m, n) where m ≥ 1 and n ≥ 1 share the same cutoff frequency (e.g., TE₁₁ and TM₁₁).</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><div class="card-title">File Structure</div></div>
+                <pre class="pseudo">waveguide-lab/
+├── index.html          — Application structure & all sections
+├── css/
+│   └── style.css       — Dark theme, layout, responsive design
+├── js/
+│   ├── calculations.js — Electromagnetic formulas (fc, β, vp, vg, Z, α)
+│   ├── modes.js        — TE/TM mode generation & statistics
+│   ├── algorithms.js   — Merge Sort, Linear Search, Filter functions
+│   ├── search.js       — Search/filter interface layer & CSV export
+│   ├── waveguide.js    — Input validation & unit conversion
+│   ├── charts.js       — Canvas bar chart & sweep chart
+│   ├── visualization.js— SVG waveguide cross-section & field patterns
+│   └── app.js          — Navigation, state, event wiring, rendering
+└── README.md           — Setup instructions & documentation</pre>
+            </div>
+        </div>
+
+        <div class="card spacer">
+            <div class="card-header"><div class="card-title">How to Run</div></div>
+            <ul class="ds-list">
+                <li><strong>Option 1 — VS Code Live Server:</strong> Open the <code>waveguide-lab/</code> folder in VS Code → Install the Live Server extension → Right-click <code>index.html</code> → "Open with Live Server"</li>
+                <li><strong>Option 2 — Direct browser:</strong> Double-click <code>index.html</code> in Windows Explorer. All features work without a server (no external API calls).</li>
+                <li><strong>Option 3 — Python HTTP server:</strong> Run <code>python -m http.server 8080</code> in the <code>waveguide-lab/</code> directory → Open <code>http://localhost:8080</code></li>
+            </ul>
+        </div>
+    </section>
+
+</main>
+
+<!-- ==================== SCRIPTS (order matters) ==================== -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="js/calculations.js"></script>
+<script src="js/modes.js"></script>
+<script src="js/algorithms.js"></script>
+<script src="js/search.js"></script>
+<script src="js/waveguide.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/visualization.js"></script>
+<script src="js/emfields.js?v=3"></script>
+<script src="js/simulator3d.js?v=3"></script>
+<script src="js/app.js?v=3"></script>
+
+<!-- Inline boot fix: sync config display on input changes -->
+<script>
+(function() {
+    const ids = ['input-a','input-b','input-f','input-mmax','input-nmax'];
+    const cfgs = ['cfg-a','cfg-b','cfg-f','cfg-mmax','cfg-nmax'];
+    const units = [' mm',' mm',' GHz','',''];
+    ids.forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener('input', () => {
+                const cfg = document.getElementById(cfgs[i]);
+                if (cfg) cfg.textContent = el.value + units[i];
+            });
+        }
+    });
+
+    // Waveguide config section SVG mirrors main SVG on nav
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', () => {
+            if (item.dataset.section === 'configuration') {
+                setTimeout(() => {
+                    const r = WGInput ? WGInput.readInputs() : WGInput.DEFAULTS;
+                    if (typeof WGVisualization !== 'undefined') {
+                        WGVisualization.updateVisualization('waveguide-svg-cfg', r.a || 22.86, r.b || 10.16, null);
+                    }
+                }, 50);
+            }
+        });
+    });
+})();
+</script>
+
+</body>
+</html>
