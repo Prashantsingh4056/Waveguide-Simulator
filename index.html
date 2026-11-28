@@ -885,64 +885,63 @@ for m = 1 to mMax:        // TM: m ≥ 1, n ≥ 1
                 <div class="about-param"><strong>c:</strong> 2.998 × 10⁸ m/s</div>
                 <div class="about-param"><strong>η₀:</strong> 376.730 Ω</div>
                 <div class="about-param" style="margin-top:12px"><strong>Reference (WR-90 at 10 GHz):</strong></div>
-                <div class="about-param">TE₁₀ → f_c ≈ 6.56 GHz → <span class="status-badge status-prop">Propagating</span></div>
-                <div class="about-param">TE₂₀ → f_c ≈ 13.11 GHz → <span class="status-badge status-evan">Evanescent</span></div>
-                <div class="about-param">TE₀₁ → f_c ≈ 14.75 GHz → <span class="status-badge status-evan">Evanescent</span></div>
-                <div class="about-param">TE₁₁, TM₁₁ → f_c ≈ 16.15 GHz → <span class="status-badge status-evan">Evanescent</span></div>
+                <div class="about-param">TE₁₀ → fc ≈ 6.56 GHz → <span class="status-badge status-prop">Propagating</span></div>
+                <div class="about-param">TE₂₀ → fc ≈ 13.11 GHz → <span class="status-badge status-evan">Evanescent</span></div>
+                <div class="about-param">TE₀₁ → fc ≈ 14.75 GHz → <span class="status-badge status-evan">Evanescent</span></div>
+                <div class="about-param">TE₁₁, TM₁₁ → fc ≈ 16.15 GHz → <span class="status-badge status-evan">Evanescent</span></div>
             </div>
 
             <div class="card">
                 <div class="card-header"><div class="card-title">Physical Relationships</div></div>
                 <div class="formula-block">
-vp × vg = c²                      (all propagating modes)
-vp > c  always (phase velocity)
-vg < c  always (group velocity)
-
+                    v<sub>p</sub> × v<sub>g</sub> = c<sup>2</sup>                      (all propagating modes)
+<br>
+v<sub>p</sub> > c  always (phase velocity)
+<br>
+v<sub>g</sub> < c  always (group velocity)
+<br>
 As f → fc⁺:
+<br>
   vp → ∞  (phase velocity diverges)
+  <br>
   vg → 0  (group velocity vanishes)
+  <br>
   β  → 0
 
 As f >> fc:
-  vp → c, vg → c  (approaches TEM)</div>
+<br>
+  v<sub>p</sub> → c, v<sub>g</sub> → c  (approaches TEM)</div>
             </div>
 
             <div class="card">
                 <div class="card-header"><div class="card-title">TE vs TM Modes</div></div>
                 <ul class="ds-list">
-                    <li><strong>TE (Transverse Electric):</strong> E_z = 0 — no electric field component in the propagation direction. Defined by H_z. Valid for m+n > 0 (TE₀₀ does not exist).</li>
-                    <li><strong>TM (Transverse Magnetic):</strong> H_z = 0 — no magnetic field component in propagation direction. Defined by E_z. Requires m ≥ 1 AND n ≥ 1 (TM₁₀, TM₀₁ do not exist).</li>
+                    <li><strong>TE (Transverse Electric):</strong> E<sub>z</sub>  = 0 — no electric field component in the propagation direction. Defined by H<sub>z</sub>. Valid for m+n > 0 (TE₀₀ does not exist).</li>
+                    <li><strong>TM (Transverse Magnetic):</strong> H<sub>z</sub> = 0 — no magnetic field component in propagation direction. Defined by E<sub>z</sub>. Requires m ≥ 1 AND n ≥ 1 (TM₁₀, TM₀₁ do not exist).</li>
                     <li><strong>Dominant Mode:</strong> The mode with the lowest cutoff frequency. For a > b, this is always TE₁₀.</li>
-                    <li><strong>Degenerate Modes:</strong> TE_mn and TM_mn with same (m, n) where m ≥ 1 and n ≥ 1 share the same cutoff frequency (e.g., TE₁₁ and TM₁₁).</li>
+                    <li><strong>Degenerate Modes:</strong> TE<sub>mn</sub> and TM<sub>mn</sub> with same (m, n) where m ≥ 1 and n ≥ 1 share the same cutoff frequency (e.g., TE₁₁ and TM₁₁).</li>
                 </ul>
             </div>
 
             <div class="card">
                 <div class="card-header"><div class="card-title">File Structure</div></div>
-                <pre class="pseudo">waveguide-lab/
+                <pre class="pseudo">CST Assignment/
 ├── index.html          — Application structure & all sections
 ├── css/
 │   └── style.css       — Dark theme, layout, responsive design
 ├── js/
-│   ├── calculations.js — Electromagnetic formulas (fc, β, vp, vg, Z, α)
+│   ├── calculations.js — Electromagnetic formulas (f<sub>c</sub>, β, v<sub>p</sub>, v<sub>g</sub>, Z<sub>TE</sub>,Z<sub>TM</sub>, α)
 │   ├── modes.js        — TE/TM mode generation & statistics
 │   ├── algorithms.js   — Merge Sort, Linear Search, Filter functions
 │   ├── search.js       — Search/filter interface layer & CSV export
 │   ├── waveguide.js    — Input validation & unit conversion
 │   ├── charts.js       — Canvas bar chart & sweep chart
 │   ├── visualization.js— SVG waveguide cross-section & field patterns
-│   └── app.js          — Navigation, state, event wiring, rendering
+│   |── app.js          — Navigation, state, event wiring, rendering
+|   |── emfields.js     — Electromagnetic field equations & TE/TM field calculations
+|   └── simulator3d.js  — Three.js 3D waveguide simulation, field visualization & animation controls
 └── README.md           — Setup instructions & documentation</pre>
             </div>
-        </div>
-
-        <div class="card spacer">
-            <div class="card-header"><div class="card-title">How to Run</div></div>
-            <ul class="ds-list">
-                <li><strong>Option 1 — VS Code Live Server:</strong> Open the <code>waveguide-lab/</code> folder in VS Code → Install the Live Server extension → Right-click <code>index.html</code> → "Open with Live Server"</li>
-                <li><strong>Option 2 — Direct browser:</strong> Double-click <code>index.html</code> in Windows Explorer. All features work without a server (no external API calls).</li>
-                <li><strong>Option 3 — Python HTTP server:</strong> Run <code>python -m http.server 8080</code> in the <code>waveguide-lab/</code> directory → Open <code>http://localhost:8080</code></li>
-            </ul>
         </div>
 
         <div class="card spacer">
@@ -952,7 +951,7 @@ As f >> fc:
                 <li><span class="student-name"> 🔵 Name: Priyanshu </span> , ID: <span class="student-id">2024KUEC2031</span></li>
                 <li><span class="student-name"> 🔵 Name: Ankit Kumar </span> , ID: <span class="student-id">2024KUEC2032</span></li>
                 <li><span class="student-name"> 🔵 Name: Bhanu Saran </span> , ID: <span class="student-id">2024KUEC2008</span></li>
-                <li><span class="student-name"> 🔵 Name: Fifth Team Member </span> , ID: <span class="student-id">2024KUEC20__</span></li>
+                <li><span class="student-name"> 🔵 Name: Vaibhav Harit </span> , ID: <span class="student-id">2024KUEC2058</span></li>
             </ul>
         </div>
     </section>

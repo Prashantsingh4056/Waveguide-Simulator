@@ -1390,12 +1390,14 @@ pre.pseudo {
     color: var(--text-main);
     font-weight: 500;
     margin-right: 4px;
+    font-size: 1rem;
 }
 
 .student-id {
     color: var(--accent-1);
     font-family: 'JetBrains Mono', monospace;
     font-weight: 600;
+    font-size: 1rem;
 }
 
 .expression{

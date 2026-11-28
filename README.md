@@ -9,41 +9,69 @@ A complete, interactive web application for B.Tech ECE Microwave Engineering (EC
 ## 🚀 How to Run
 
 ### Option 1 — VS Code Live Server (Recommended)
-1. Open the `waveguide-lab/` folder in VS Code.
+
+1. Open the project folder in VS Code.
 2. Install the **Live Server** extension (Ritwick Dey).
 3. Right-click `index.html` → **Open with Live Server**.
-4. Browser opens at `http://127.0.0.1:5500`.
+4. The application opens at `http://127.0.0.1:5500`.
 
 ### Option 2 — Direct Browser
-Double-click `index.html` in Windows Explorer. All features work locally without a server.
+
+Double-click `index.html` in Windows Explorer to open it in your browser.
+
+*Note: Some features may require a local HTTP server depending on browser security restrictions and external library dependencies.*
 
 ### Option 3 — Python HTTP Server
+
 ```bash
-cd waveguide-lab
 python -m http.server 8080
-# Open http://localhost:8080
 ```
+
+Open `http://localhost:8080` in your browser.
+
+### OR
+
+### Option 4 — Live Deployment
+
+Access the hosted application directly without downloading or installing anything:
+
+🌐 **[https://waveguide-simulator.netlify.app/](https://waveguide-simulator.netlify.app/)**
 
 ---
 
 ## 📁 Project Structure
 
-```
-waveguide-lab/
-├── index.html           — Full application layout (8 sections)
+```text
+CST Assignment/
+│
+├── index.html              — Main application structure & all sections
+│
 ├── css/
-│   └── style.css        — Dark engineering theme, responsive design
+│   └── style.css           — Dark theme, layout & responsive design
+│
+├── images/
+│   └── logo.png            — Application logo
+│
 ├── js/
-│   ├── calculations.js  — Electromagnetic formulas
-│   ├── modes.js         — TE/TM mode generation
-│   ├── algorithms.js    — Merge Sort, Linear Search, Filter
-│   ├── search.js        — Search/filter interface & CSV export
-│   ├── waveguide.js     — Input validation & unit conversion
-│   ├── charts.js        — Canvas charts (bar, sweep, dot)
-│   ├── visualization.js — SVG waveguide cross-section & field patterns
-│   └── app.js           — Navigation, state, event wiring
-└── README.md
+│   ├── calculations.js     — Electromagnetic formulas (fc, β, λp, λg, ZTE, ZTM)
+│   ├── modes.js            — TE/TM mode generation & statistics
+│   ├── algorithms.js       — Merge Sort, Linear Search & Filter functions
+│   ├── search.js           — Search/filter interface & CSV export
+│   ├── waveguide.js        — Input validation & unit conversion
+│   ├── charts.js           — Canvas-based charts (bar & sweep)
+│   ├── visualization.js    — SVG waveguide cross-section & field patterns
+│   ├── emfields.js         — Electromagnetic field equations & TE/TM field calculations
+│   ├── simulator3d.js     — Three.js 3D waveguide simulation, field visualization & animation
+│   └── app.js              — Navigation, application state, event wiring & rendering
+│
+└── README.md               — Project documentation & setup instructions
 ```
+
+---
+
+## 🌐 Live Demo
+
+**WAVEGUIDE LAB:** https://waveguide-simulator.netlify.app/
 
 ---
 
