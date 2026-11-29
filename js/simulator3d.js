@@ -405,13 +405,25 @@ function startLoop() {
 }
 
 /* ---- Playback & Camera Controls ---- */
+/**
+ * Start or resume animation playback.
+ * Sets isPlaying to true, timestamps the frame, and immediately renders one field frame.
+ */
 function play() {
     SimState.isPlaying = true;
     SimState.lastFrameTime = performance.now();
     SimState.needsFieldUpdate = true;
     renderFieldFrame();
 }
+/**
+ * Pause animation without resetting the phase.
+ * The last rendered field frame stays on screen until play() is called again.
+ */
 function pause() { SimState.isPlaying = false; }
+/**
+ * Stop animation and reset the phase back to 0°.
+ * Triggers one immediate field frame render at zero phase.
+ */
 function stop() {
     SimState.isPlaying = false;
     SimState.phaseDeg = 0;
@@ -419,6 +431,10 @@ function stop() {
     SimState.needsFieldUpdate = true;
     renderFieldFrame();
 }
+/**
+ * Reset phase, z-slice, and camera to defaults and restart playback.
+ * Equivalent to clicking both Stop and Reset View simultaneously.
+ */
 function resetSim() {
     SimState.phaseDeg = 0;
     SimState.zSliceRatio = 0;
@@ -428,19 +444,35 @@ function resetSim() {
     SimState.needsFieldUpdate = true;
     renderFieldFrame();
 }
+/**
+ * Set the animation phase to a specific angle (degrees) and render one frame.
+ * Used when the user drags the phase slider in paused/manual mode.
+ */
 function setPhase(deg) {
     SimState.phaseDeg = ((deg % 360) + 360) % 360;
     SimState.needsFieldUpdate = true;
     renderFieldFrame();
 }
+/**
+ * Set the playback speed in degrees of phase advance per second.
+ * Higher values make the wave animation appear faster.
+ */
 function setSpeed(degPerSec) {
     SimState.speed = degPerSec;
 }
+/**
+ * Set the z-axis slice position for the 2D cross-sectional heatmap.
+ * ratio = 0 means the input port face, ratio = 1 means the output port face.
+ */
 function setZSlice(ratio) {
     SimState.zSliceRatio = Math.max(0, Math.min(1, ratio));
     SimState.needsFieldUpdate = true;
     renderFieldFrame();
 }
+/**
+ * Reset the Three.js camera to its default isometric view position.
+ * Recenters OrbitControls target to origin and updates the projection.
+ */
 function resetCamera() {
     if (!SimState.camera || !SimState.controls) return;
     const lVis = SimState.lMM * SIM_SCALE;
@@ -448,6 +480,10 @@ function resetCamera() {
     SimState.controls.target.set(0, 0, 0);
     SimState.controls.update();
 }
+/**
+ * Handle browser window resize events for the 3D canvas.
+ * Updates renderer dimensions and camera aspect ratio to prevent distortion.
+ */
 function resize3D(containerId) {
     const container = document.getElementById(containerId);
     if (!container || !SimState.renderer || !SimState.camera) return;

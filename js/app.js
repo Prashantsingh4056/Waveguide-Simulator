@@ -27,6 +27,10 @@ const NAV_SECTIONS = [
     'search-filter', 'algorithm', 'about'
 ];
 
+/**
+ * Toggle the mobile sidebar drawer open or closed.
+ * Optionally force a specific state via the forceOpen parameter.
+ */
 function toggleMobileMenu(forceOpen) {
     const sidebar  = document.getElementById('sidebar');
     const backdrop = document.getElementById('sidebar-backdrop');
@@ -42,6 +46,10 @@ function toggleMobileMenu(forceOpen) {
     }
 }
 
+/**
+ * Switch the visible section in the single-page app and highlight the matching nav item.
+ * Also triggers deferred chart/canvas redraws for sections that need live dimensions.
+ */
 function navigateTo(sectionId) {
     NAV_SECTIONS.forEach(id => {
         const el = document.getElementById('section-' + id);
@@ -88,6 +96,10 @@ function syncInputsIfChanged() {
 }
 
 /* ========== Main Analysis Pipeline ========== */
+/**
+ * Run the full analysis pipeline: read inputs → validate → generate modes → sort → compute propagation → render.
+ * Updates all dashboard tables, charts, and 3D simulator with the latest results.
+ */
 function runAnalysis() {
     // 1. Read and validate inputs
     const raw = WGInput.readInputs();
@@ -150,6 +162,10 @@ function runAnalysis() {
 }
 
 /* ========== Render All Sections ========== */
+/**
+ * Call every individual render function to update all visible sections at once.
+ * Invoked after a successful analysis run to keep the entire UI consistent.
+ */
 function renderAll() {
     renderSummaryCards();
     renderModeTable();
@@ -169,6 +185,10 @@ function renderAll() {
 }
 
 /* ========== Summary Cards ========== */
+/**
+ * Populate the top-of-dashboard KPI summary cards with totals, dominant mode, and propagation counts.
+ * Also renders the dominant mode detail card with cutoff frequency and mode indices.
+ */
 function renderSummaryCards() {
     if (!AppState.summary) return;
     const s = AppState.summary;
@@ -195,12 +215,20 @@ function renderSummaryCards() {
     }
 }
 
+/**
+ * Set the text content of a summary card DOM element by its ID.
+ * A lightweight helper used by renderSummaryCards to avoid repetitive getElementById calls.
+ */
 function setCard(id, value, type) {
     const el = document.getElementById(id);
     if (el) el.textContent = value;
 }
 
 /* ========== Mode Table ========== */
+/**
+ * Render the full sortable mode table in the Mode Analysis section.
+ * Highlights the dominant mode with a star badge and color-codes propagation status.
+ */
 function renderModeTable(modes) {
     const data = modes || AppState.computedModes;
     const tbody = document.getElementById('mode-table-body');
@@ -226,6 +254,10 @@ function renderModeTable(modes) {
 }
 
 /* ========== Propagation Table ========== */
+/**
+ * Render the propagation parameters table (β, vp, vg, wave impedance) in the Propagation Analysis section.
+ * Evanescent modes show α instead of β; non-applicable fields display a dash.
+ */
 function renderPropagationTable(modes) {
     const data  = modes || AppState.computedModes;
     const tbody = document.getElementById('prop-table-body');
@@ -256,6 +288,10 @@ function renderPropagationTable(modes) {
 }
 
 /* ========== First 5 Modes Table ========== */
+/**
+ * Render the ranked "First 5 Modes" table showing the five lowest cutoff frequency modes.
+ * Used in the dashboard to give a quick overview of the dominant mode ladder.
+ */
 function renderFirst5Table() {
     const first5 = AppState.computedModes.slice(0, 5);
     const tbody  = document.getElementById('first5-table-body');
@@ -274,12 +310,20 @@ function renderFirst5Table() {
 }
 
 /* ========== Cutoff Chart ========== */
+/**
+ * Trigger a redraw of the cutoff frequency bar chart on the dashboard canvas.
+ * Guards against drawing when no modes have been computed yet.
+ */
 function renderCutoffChart() {
     if (!AppState.computedModes.length) return;
     WGCharts.drawCutoffChart('cutoff-chart', AppState.computedModes, AppState.rawInputs.f);
 }
 
 /* ========== Degenerate Modes ========== */
+/**
+ * Find and display groups of nearly-degenerate modes (within 10 MHz tolerance).
+ * Renders each group as a labeled badge cluster in the Mode Analysis section.
+ */
 function renderDegenerateModes() {
     const groups = WGCalc.findDegenerateModes(AppState.computedModes, 1e7); // 10 MHz tol
     const el     = document.getElementById('degenerate-info');
@@ -298,6 +342,10 @@ function renderDegenerateModes() {
 }
 
 /* ========== Visualizer Mode List ========== */
+/**
+ * Repopulate the mode dropdown in the 2D visualizer panel after each analysis run.
+ * Also refreshes the SVG cross-section to reflect the currently selected mode.
+ */
 function updateVisualizerModeList() {
     const sel = document.getElementById('vis-mode-select');
     if (!sel) return;
@@ -312,12 +360,20 @@ function updateVisualizerModeList() {
 }
 
 /* ========== Frequency Explorer ========== */
+/**
+ * Render the entire Frequency Explorer section: sweep chart, dot chart, and stats table.
+ * Guards against running when no modes are available.
+ */
 function renderFrequencyExplorer() {
     if (!AppState.computedModes.length) return;
     updateSweepCharts();
     updateSweepStats();
 }
 
+/**
+ * Redraw both the propagating-mode-count sweep chart and the cutoff dot chart for the current sweep frequency.
+ * Called whenever the user moves the frequency slider or changes sweep range bounds.
+ */
 function updateSweepCharts() {
     const f    = AppState.sweepFGHz;
     const fMin = AppState.sweepMinGHz;
@@ -326,6 +382,10 @@ function updateSweepCharts() {
     WGCharts.drawModeCutoffDots('dot-chart', AppState.sortedModes, f);
 }
 
+/**
+ * Recompute propagation parameters at the current sweep frequency and update all stat labels and the live mode table.
+ * This is the core "live" update that makes the Frequency Explorer interactive.
+ */
 function updateSweepStats() {
     const f   = AppState.sweepFGHz * 1e9;
     const all = AppState.sortedModes;
@@ -375,6 +435,10 @@ function updateSweepStats() {
 }
 
 /* ========== 3D EM Field Simulator Integration ========== */
+/**
+ * Populate the 3D simulator mode dropdown with all computed modes, preserving the previous selection if still valid.
+ * Falls back to the dominant mode when the previous selection no longer exists.
+ */
 function populateSimModeSelector() {
     const sel = document.getElementById('sim-mode-select');
     if (!sel || !AppState.computedModes.length) return;
@@ -392,6 +456,10 @@ function populateSimModeSelector() {
     }
 }
 
+/**
+ * Repopulate the component selector dropdown to match the currently selected field type (E or H).
+ * E-field options are Ex/Ey/Ez; H-field options are Hx/Hy/Hz, each with a magnitude option.
+ */
 function updateSimComponentOptions() {
     const fieldType = document.getElementById('sim-field-type')?.value || 'E';
     const compSel   = document.getElementById('sim-component-select');
@@ -412,6 +480,10 @@ function updateSimComponentOptions() {
     }
 }
 
+/**
+ * Callback fired by the 3D simulator on every animation frame to sync the phase slider and label in the UI.
+ * Keeps the phase slider thumb visually in step with the running animation.
+ */
 function onSimPhaseUpdate(deg) {
     const slider = document.getElementById('sim-phase-slider');
     const label  = document.getElementById('sim-phase-val');
@@ -419,6 +491,10 @@ function onSimPhaseUpdate(deg) {
     if (label)  label.textContent = `${Math.round(deg)}°`;
 }
 
+/**
+ * Push current waveguide dimensions, frequency, mode, and field options into the 3D simulator.
+ * Also updates the colorbar legend, 2D heatmap labels, and the modal parameter panel.
+ */
 function syncSimulator3D() {
     if (typeof WGSim3D === 'undefined' || !AppState.computedModes.length) return;
 
@@ -474,6 +550,10 @@ function syncSimulator3D() {
 }
 
 /* ========== Filter Table (Search & Filter section) ========== */
+/**
+ * Render the Search & Filter table with the given mode array (defaults to all computed modes).
+ * Color-codes each row's propagation status and marks the dominant mode with a star.
+ */
 function renderFilterTable(modes) {
     const data  = modes || AppState.computedModes;
     const tbody = document.getElementById('filter-table-body');
@@ -499,6 +579,10 @@ function renderFilterTable(modes) {
 }
 
 /* ========== Mode Counts ========== */
+/**
+ * Update the TE, TM, and total mode count badges in the UI.
+ * Reads precomputed counts from the active AppState summary.
+ */
 function renderModeCounts() {
     if (!AppState.summary) return;
     const s = AppState.summary;
@@ -508,6 +592,10 @@ function renderModeCounts() {
 }
 
 /* ========== Notable Propagation Modes ========== */
+/**
+ * Find and display the modes with the highest phase velocity and lowest group velocity.
+ * Populates the notable propagation cards in the Propagation Analysis section.
+ */
 function renderNotableModes() {
     const modes = AppState.computedModes;
 
@@ -535,6 +623,10 @@ function renderNotableModes() {
 
 
 
+/**
+ * Search for a user-entered mode name using linear search and render its details.
+ * Displays propagation parameters if propagating, attenuation if evanescent, or a not-found notice.
+ */
 function runSearch() {
     const q   = document.getElementById('search-input').value.trim();
     const res = document.getElementById('search-result');
@@ -572,6 +664,10 @@ function runSearch() {
     </div>`;
 }
 
+/**
+ * Apply type, propagation status, and cutoff frequency range filters to the mode list.
+ * Updates the filtered table and displays how many modes matched.
+ */
 function runFilter() {
     if (!AppState.computedModes.length) return;
     const type   = document.getElementById('filter-type').value;
@@ -593,6 +689,10 @@ function runFilter() {
     if (info) info.textContent = `${filtered.length} of ${AppState.computedModes.length} modes match.`;
 }
 
+/**
+ * Reset all search/filter controls back to their default "All" / empty values.
+ * Restores the full mode table and clears the match count message.
+ */
 function clearFilters() {
     document.getElementById('filter-type').value   = 'All';
     document.getElementById('filter-status').value = 'All';
@@ -604,6 +704,10 @@ function clearFilters() {
 }
 
 /* ========== Algorithm Section ========== */
+/**
+ * Populate the Algorithm Analysis section with the measured Merge Sort runtime and mode count.
+ * Also renders the first five sorted modes as an example output list.
+ */
 function renderAlgorithmSection() {
     const info = WGAlgorithms.ALGORITHM_INFO;
 
@@ -621,6 +725,10 @@ function renderAlgorithmSection() {
 }
 
 /* ========== About / Documentation ========== */
+/**
+ * Update the dynamic waveguide dimension and frequency values shown in the About section.
+ * Keeps the documentation reference aligned with the user's current configuration.
+ */
 function renderAbout() {
     // Static — already in HTML but we can update dynamic values
     setText('about-a', AppState.rawInputs.a + ' mm');
@@ -629,6 +737,10 @@ function renderAbout() {
 }
 
 /* ========== Event Listeners ========== */
+/**
+ * Wire up all DOM event listeners for navigation, buttons, search/filter, sliders, and 3D controls.
+ * Called once on DOMContentLoaded during application startup.
+ */
 function initEvents() {
     // Mobile hamburger menu
     document.getElementById('btn-hamburger')?.addEventListener('click', () => toggleMobileMenu());
@@ -803,23 +915,39 @@ function initEvents() {
 }
 
 /* ========== Utility helpers ========== */
+/**
+ * Map a mode propagation status string to its corresponding CSS badge class.
+ * Returns 'status-prop', 'status-evan', or 'status-cutoff'.
+ */
 function statusToClass(status) {
     if (status === 'Propagating') return 'status-prop';
     if (status === 'Evanescent')  return 'status-evan';
     return 'status-cutoff';
 }
 
+/**
+ * Format a numeric value in scientific notation with 3 decimal places.
+ * Handles Infinity and zero cleanly for table and card display.
+ */
 function formatSci(val) {
     if (!isFinite(val)) return '∞';
     if (val === 0)      return '0';
     return val.toExponential(3);
 }
 
+/**
+ * Safely set the textContent of a DOM element by ID if it exists.
+ * Prevents null-reference errors when updating optional or section-specific labels.
+ */
 function setText(id, val) {
     const el = document.getElementById(id);
     if (el) el.textContent = val;
 }
 
+/**
+ * Update the top-bar status message text and severity styling ('info', 'success', etc.).
+ * Gives immediate visual feedback after user actions like Run Analysis or Reset.
+ */
 function setStatus(msg, type = 'info') {
     const el = document.getElementById('status-msg');
     if (!el) return;
@@ -827,6 +955,10 @@ function setStatus(msg, type = 'info') {
     el.className    = 'status-msg status-' + type;
 }
 
+/**
+ * Render a list of input validation error messages and reveal the error banner.
+ * Called when validateInputs() detects invalid or out-of-range waveguide parameters.
+ */
 function showValidationErrors(errors) {
     const el = document.getElementById('validation-errors');
     if (!el) return;
@@ -834,11 +966,19 @@ function showValidationErrors(errors) {
     el.style.display = 'block';
 }
 
+/**
+ * Clear all displayed validation error messages and hide the error banner.
+ * Called before re-validating inputs or when resetting the form.
+ */
 function clearValidationErrors() {
     const el = document.getElementById('validation-errors');
     if (el) { el.innerHTML = ''; el.style.display = 'none'; }
 }
 
+/**
+ * Wrap a function so it only executes after ms milliseconds of inactivity.
+ * Used on window resize events to avoid excessive chart and 3D canvas redraws.
+ */
 function debounce(fn, ms) {
     let t;
     return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };

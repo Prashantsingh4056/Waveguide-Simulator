@@ -4,16 +4,8 @@
  */
 
 /**
- * Generate all valid TE and TM modes up to given m_max, n_max.
- *
- * TE modes: m >= 0, n >= 0, NOT both zero  → TE(m,n) where m+n > 0
- * TM modes: m >= 1, n >= 1                 → TM(m,n)
- *
- * @param {number} a      - Broad dimension in meters
- * @param {number} b      - Narrow dimension in meters
- * @param {number} mMax   - Maximum m index (positive integer)
- * @param {number} nMax   - Maximum n index (positive integer)
- * @returns {Array} Array of mode objects with cutoff frequency filled
+ * Enumerate all valid TE (m + n > 0) and TM (m >= 1, n >= 1) modes up to mMax and nMax.
+ * Computes each mode's cutoff frequency and returns an array of initialized mode objects.
  */
 function generateModes(a, b, mMax, nMax) {
     const modes = [];
@@ -76,9 +68,8 @@ function generateModes(a, b, mMax, nMax) {
 }
 
 /**
- * Count TE and TM modes.
- * @param {Array} modes
- * @returns {{te: number, tm: number, total: number}}
+ * Count the number of TE, TM, and total modes in the given mode array.
+ * Returns an object with { te, tm, total } counts.
  */
 function countModes(modes) {
     const te = modes.filter(m => m.type === 'TE').length;
@@ -87,9 +78,8 @@ function countModes(modes) {
 }
 
 /**
- * Build a summary statistics object from a fully computed mode array.
- * @param {Array} modes - Modes with propagation data filled
- * @returns {object}
+ * Build a summary statistics object from a computed mode array, including propagating, evanescent, and at-cutoff counts.
+ * Also identifies the dominant mode (lowest cutoff frequency) for dashboard KPI cards.
  */
 function buildModeSummary(modes) {
     const counts = countModes(modes);

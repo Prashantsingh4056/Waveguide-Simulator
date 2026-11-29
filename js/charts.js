@@ -34,12 +34,20 @@ if (!CanvasRenderingContext2D.prototype.roundRect) {
     };
 }
 
+/**
+ * Clear the canvas and fill it with the dark background color.
+ * Should be called at the start of every chart redraw to avoid ghosting.
+ */
 function clearCanvas(ctx, canvas) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = '#111827';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 }
 
+/**
+ * Draw equally-spaced horizontal grid lines across the chart area.
+ * Used as a background reference layer before plotting bars or lines.
+ */
 function drawGrid(ctx, x0, y0, chartW, chartH, hLines) {
     ctx.strokeStyle = CHART_COLORS.grid;
     ctx.lineWidth   = 0.5;
@@ -279,6 +287,10 @@ function drawSweepChart(canvasId, modes, fGHz, fMinGHz, fMaxGHz) {
 }
 
 /* ---- Cutoff frequency dot chart for explorer ---- */
+/**
+ * Draw a horizontal dot-plot showing each mode's cutoff frequency position on a linear scale.
+ * Dots are color-coded (green = propagating, red = evanescent) with a vertical marker for the operating frequency.
+ */
 function drawModeCutoffDots(canvasId, modes, fGHz) {
     const canvas = document.getElementById(canvasId);
     if (!canvas || !modes.length) return;

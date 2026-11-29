@@ -5,11 +5,8 @@
  */
 
 /**
- * Search for a mode by name and return a rich result object.
- * Uses Linear Search — O(N).
- * @param {Array}  modes    - Full sorted mode array (with propagation data)
- * @param {string} modeName - User input, e.g. "TE10"
- * @returns {object}
+ * Search for a mode by name (case-insensitive) using WGAlgorithms.linearSearchByName.
+ * Validates that the query is non-empty and returns a result object for the UI.
  */
 function searchByName(modes, modeName) {
     if (!modeName || !modeName.trim()) {
@@ -20,10 +17,8 @@ function searchByName(modes, modeName) {
 }
 
 /**
- * Filter modes by a combined criteria object.
- * @param {Array}  modes
- * @param {object} criteria  - { type, status, minGHz, maxGHz }
- * @returns {Array}
+ * Convert GHz filter bounds to Hz and delegate multi-criteria filtering to WGAlgorithms.combinedFilter.
+ * Supports filtering by mode type, propagation status, and cutoff frequency range simultaneously.
  */
 function applyFilters(modes, criteria = {}) {
     const opts = {
@@ -36,9 +31,8 @@ function applyFilters(modes, criteria = {}) {
 }
 
 /**
- * Export mode data to a CSV string.
- * @param {Array} modes - Mode objects (sorted, with propagation data)
- * @returns {string} CSV text
+ * Serialize the computed mode table (cutoff, status, β, vp, vg, impedance, α) into a CSV string.
+ * Formats non-applicable fields as 'N/A' depending on whether a mode is propagating or evanescent.
  */
 function exportToCSV(modes) {
     const header = [
@@ -66,9 +60,8 @@ function exportToCSV(modes) {
 }
 
 /**
- * Trigger a CSV download in the browser.
- * @param {string} csvText - CSV content
- * @param {string} filename
+ * Create a temporary Blob URL for the generated CSV text and trigger a browser file download.
+ * Revokes the object URL immediately afterward to free memory.
  */
 function downloadCSV(csvText, filename = 'waveguide_analysis.csv') {
     const blob = new Blob([csvText], { type: 'text/csv' });

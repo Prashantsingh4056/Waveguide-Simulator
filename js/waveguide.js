@@ -12,9 +12,8 @@ const DEFAULTS = {
 };
 
 /**
- * Validate user inputs.
- * @param {object} inputs - { a, b, f, mMax, nMax }  (a,b in mm; f in GHz)
- * @returns {{ valid: boolean, errors: string[] }}
+ * Validate waveguide dimensions (a > b > 0), positive operating frequency, and positive integer mode bounds.
+ * Returns an object containing a boolean valid flag and an array of descriptive error messages.
  */
 function validateInputs(inputs) {
     const errors = [];
@@ -31,9 +30,8 @@ function validateInputs(inputs) {
 }
 
 /**
- * Convert raw form inputs to SI values.
- * @param {object} raw - { a (mm), b (mm), f (GHz), mMax, nMax }
- * @returns {object}   - { aM, bM, fHz, mMax, nMax }
+ * Convert user-facing waveguide inputs from millimeters and GHz into SI units (meters and Hz).
+ * Rounds mMax and nMax to integers so downstream mode loops remain exact.
  */
 function convertToSI(raw) {
     return {
@@ -46,8 +44,8 @@ function convertToSI(raw) {
 }
 
 /**
- * Read inputs from the DOM and return a parsed object.
- * @returns {object} { a, b, f, mMax, nMax }
+ * Read and parse the current waveguide configuration values from the DOM input fields.
+ * Returns an object with numeric fields { a, b, f, mMax, nMax }.
  */
 function readInputs() {
     return {
@@ -60,7 +58,8 @@ function readInputs() {
 }
 
 /**
- * Load defaults into the DOM inputs.
+ * Populate the waveguide configuration input fields in the DOM with standard WR-90 defaults.
+ * Sets a = 22.86 mm, b = 10.16 mm, f = 10 GHz, mMax = 5, and nMax = 5.
  */
 function loadDefaults() {
     document.getElementById('input-a').value    = DEFAULTS.a;

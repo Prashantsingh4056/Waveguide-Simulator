@@ -11,11 +11,8 @@
    ========================================================= */
 
 /**
- * Merge two sorted sub-arrays into one sorted array.
- * @param {Array} left  - Left sorted sub-array
- * @param {Array} right - Right sorted sub-array
- * @param {Function} compareFn - (a, b) => number; negative = a before b
- * @returns {Array} Merged sorted array
+ * Merge two already-sorted sub-arrays into a single sorted array using the given comparator.
+ * Elements are compared pairwise and remaining tail elements are appended at the end.
  */
 function merge(left, right, compareFn) {
     const result = [];
@@ -34,10 +31,8 @@ function merge(left, right, compareFn) {
 }
 
 /**
- * Merge Sort — recursively splits and merges.
- * @param {Array}    arr       - Array to sort (not mutated)
- * @param {Function} compareFn - Comparator function
- * @returns {Array} New sorted array
+ * Sort an array without mutating the original using recursive Merge Sort (O(N log N)).
+ * Splits the array in half until single-element slices remain, then merges them back in order.
  */
 function mergeSort(arr, compareFn) {
     if (arr.length <= 1) return arr.slice();
@@ -48,9 +43,8 @@ function mergeSort(arr, compareFn) {
 }
 
 /**
- * Sort mode objects by ascending cutoff frequency using Merge Sort.
- * @param {Array} modes - Mode objects
- * @returns {{ sorted: Array, timeMs: number, steps: number }}
+ * Sort waveguide mode objects in ascending order of cutoff frequency using Merge Sort.
+ * Measures execution duration in milliseconds and returns both the sorted array and timing.
  */
 function sortModesByCutoff(modes) {
     const t0     = performance.now();
@@ -65,10 +59,8 @@ function sortModesByCutoff(modes) {
    ========================================================= */
 
 /**
- * Search for a mode by its exact name (case-insensitive).
- * @param {Array}  modes    - Array of mode objects
- * @param {string} modeName - e.g., "TE10", "TM11"
- * @returns {{ found: boolean, mode: object|null, index: number }}
+ * Perform a case-insensitive linear search (O(N)) to find a mode by its exact name.
+ * Returns an object indicating whether the mode was found, the mode record, and its index.
  */
 function linearSearchByName(modes, modeName) {
     const target = modeName.trim().toUpperCase();
@@ -85,49 +77,40 @@ function linearSearchByName(modes, modeName) {
    ========================================================= */
 
 /**
- * Filter modes whose cutoff frequency is below the given frequency.
- * @param {Array}  modes - Mode objects
- * @param {number} fHz   - Frequency in Hz
- * @returns {Array}
+ * Return all modes whose cutoff frequency is strictly below the specified frequency in Hz.
+ * Runs in O(N) time by scanning the mode list once.
  */
 function filterBelowFrequency(modes, fHz) {
     return modes.filter(m => m.cutoffFrequencyHz < fHz);
 }
 
 /**
- * Filter modes whose cutoff frequency lies within [minHz, maxHz].
- * @param {Array}  modes
- * @param {number} minHz
- * @param {number} maxHz
- * @returns {Array}
+ * Return all modes whose cutoff frequency falls inclusively within [minHz, maxHz].
+ * Used for band-limited filtering in the Search & Filter module.
  */
 function filterByFrequencyRange(modes, minHz, maxHz) {
     return modes.filter(m => m.cutoffFrequencyHz >= minHz && m.cutoffFrequencyHz <= maxHz);
 }
 
 /**
- * Filter propagating modes.
- * @param {Array} modes
- * @returns {Array}
+ * Return only the modes whose propagation status is 'Propagating'.
+ * Filters out evanescent and at-cutoff modes in O(N) time.
  */
 function filterPropagating(modes) {
     return modes.filter(m => m.propagationStatus === 'Propagating');
 }
 
 /**
- * Filter evanescent modes.
- * @param {Array} modes
- * @returns {Array}
+ * Return only the modes whose propagation status is 'Evanescent'.
+ * Filters out propagating and at-cutoff modes in O(N) time.
  */
 function filterEvanescent(modes) {
     return modes.filter(m => m.propagationStatus === 'Evanescent');
 }
 
 /**
- * Filter by mode type.
- * @param {Array}  modes
- * @param {string} type  - 'TE' | 'TM' | 'All'
- * @returns {Array}
+ * Filter modes by mode family ('TE', 'TM', or 'All').
+ * Returns a shallow copy of all modes when 'All' is selected.
  */
 function filterByType(modes, type) {
     if (type === 'All') return modes.slice();
@@ -135,10 +118,8 @@ function filterByType(modes, type) {
 }
 
 /**
- * Combined filter: apply type, status, and frequency range simultaneously.
- * @param {Array}  modes
- * @param {object} opts  - { type, status, minHz, maxHz }
- * @returns {Array}
+ * Apply type, propagation status, and cutoff frequency range filters in a single O(N) pass.
+ * Any omitted or 'All' criterion in opts is ignored so filters compose cleanly.
  */
 function combinedFilter(modes, opts = {}) {
     return modes.filter(m => {

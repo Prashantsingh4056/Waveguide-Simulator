@@ -8,43 +8,32 @@ const C = 2.998e8;          // Speed of light (m/s)
 const ETA0 = 376.730313668; // Free-space intrinsic impedance (Ω)
 
 /**
- * Calculate cutoff frequency for a rectangular waveguide mode.
- * fc(m,n) = (c/2) * sqrt[(m/a)^2 + (n/b)^2]
- * @param {number} m - Mode index m
- * @param {number} n - Mode index n
- * @param {number} a - Broad dimension in meters
- * @param {number} b - Narrow dimension in meters
- * @returns {number} Cutoff frequency in Hz
+ * Compute the cutoff frequency fc(m,n) in Hz for an air-filled rectangular waveguide.
+ * Uses fc = (c / 2) * sqrt((m / a)^2 + (n / b)^2) with dimensions a and b in meters.
  */
 function calcCutoffFrequency(m, n, a, b) {
     return (C / 2) * Math.sqrt(Math.pow(m / a, 2) + Math.pow(n / b, 2));
 }
 
 /**
- * Calculate the free-space wavenumber k0.
- * k0 = 2πf/c
- * @param {number} f - Frequency in Hz
- * @returns {number} k0 in rad/m
+ * Compute the free-space wavenumber k0 = 2πf / c in rad/m.
+ * Represents the spatial phase rate of a plane wave in unbounded free space.
  */
 function calcK0(f) {
     return (2 * Math.PI * f) / C;
 }
 
 /**
- * Calculate angular frequency ω.
- * @param {number} f - Frequency in Hz
- * @returns {number} ω in rad/s
+ * Compute the angular operating frequency ω = 2πf in rad/s.
+ * Used to derive phase velocity and time-harmonic field variations.
  */
 function calcOmega(f) {
     return 2 * Math.PI * f;
 }
 
 /**
- * Determine propagation status of a mode.
- * @param {number} f  - Operating frequency in Hz
- * @param {number} fc - Cutoff frequency in Hz
- * @param {number} tol - Relative tolerance (default 1e-6)
- * @returns {string} 'Propagating' | 'Evanescent' | 'At Cutoff'
+ * Classify a mode as 'Propagating', 'Evanescent', or 'At Cutoff' by comparing f to fc.
+ * Uses a relative tolerance (default 1e-6) to detect when f sits right on cutoff.
  */
 function getPropagationStatus(f, fc, tol = 1e-6) {
     const relDiff = Math.abs(f - fc) / (fc || 1);
@@ -54,12 +43,8 @@ function getPropagationStatus(f, fc, tol = 1e-6) {
 }
 
 /**
- * Calculate propagation constant β for a propagating mode.
- * β = k0 * sqrt[1 - (fc/f)^2]
- * @param {number} k0 - Free-space wavenumber
- * @param {number} f  - Operating frequency in Hz
- * @param {number} fc - Cutoff frequency in Hz
- * @returns {number} β in rad/m (0 if evanescent)
+ * Calculate the waveguide phase constant β = k0 * sqrt(1 - (fc/f)^2) in rad/m.
+ * Returns 0 when the operating frequency is at or below cutoff.
  */
 function calcBeta(k0, f, fc) {
     if (f <= fc) return 0;
@@ -67,12 +52,8 @@ function calcBeta(k0, f, fc) {
 }
 
 /**
- * Calculate attenuation constant α for an evanescent mode.
- * α = k0 * sqrt[(fc/f)^2 - 1]
- * @param {number} k0 - Free-space wavenumber
- * @param {number} f  - Operating frequency in Hz
- * @param {number} fc - Cutoff frequency in Hz
- * @returns {number} α in Np/m (0 if propagating)
+ * Calculate the attenuation constant α = k0 * sqrt((fc/f)^2 - 1) in Np/m for evanescent modes.
+ * Returns 0 when the mode is propagating (f >= fc).
  */
 function calcAlpha(k0, f, fc) {
     if (f >= fc) return 0;
@@ -80,10 +61,8 @@ function calcAlpha(k0, f, fc) {
 }
 
 /**
- * Calculate phase velocity vp = ω/β
- * @param {number} omega - Angular frequency in rad/s
- * @param {number} beta  - Propagation constant in rad/m
- * @returns {number} vp in m/s
+ * Calculate the waveguide phase velocity vp = ω / β in m/s.
+ * Returns Infinity when β is 0 (at or below cutoff).
  */
 function calcPhaseVelocity(omega, beta) {
     if (beta === 0) return Infinity;
@@ -91,10 +70,8 @@ function calcPhaseVelocity(omega, beta) {
 }
 
 /**
- * Calculate group velocity vg = c * sqrt[1 - (fc/f)^2]
- * @param {number} f  - Operating frequency in Hz
- * @param {number} fc - Cutoff frequency in Hz
- * @returns {number} vg in m/s
+ * Calculate the waveguide group velocity vg = c * sqrt(1 - (fc/f)^2) in m/s.
+ * Represents energy transport speed and returns 0 when at or below cutoff.
  */
 function calcGroupVelocity(f, fc) {
     if (f <= fc) return 0;
@@ -102,10 +79,8 @@ function calcGroupVelocity(f, fc) {
 }
 
 /**
- * Calculate TE wave impedance ZTE = η0 / sqrt[1-(fc/f)^2]
- * @param {number} f  - Operating frequency in Hz
- * @param {number} fc - Cutoff frequency in Hz
- * @returns {number} ZTE in Ω
+ * Calculate the Transverse Electric wave impedance ZTE = η0 / sqrt(1 - (fc/f)^2) in Ohms.
+ * Approaches Infinity as f approaches fc from above.
  */
 function calcZTE(f, fc) {
     if (f <= fc) return Infinity;
@@ -113,10 +88,8 @@ function calcZTE(f, fc) {
 }
 
 /**
- * Calculate TM wave impedance ZTM = η0 * sqrt[1-(fc/f)^2]
- * @param {number} f  - Operating frequency in Hz
- * @param {number} fc - Cutoff frequency in Hz
- * @returns {number} ZTM in Ω
+ * Calculate the Transverse Magnetic wave impedance ZTM = η0 * sqrt(1 - (fc/f)^2) in Ohms.
+ * Approaches 0 Ohms as f approaches fc from above.
  */
 function calcZTM(f, fc) {
     if (f <= fc) return 0;
@@ -124,10 +97,8 @@ function calcZTM(f, fc) {
 }
 
 /**
- * Run the full propagation calculation for a single mode.
- * @param {object} mode - Mode object (mutated in-place)
- * @param {number} f    - Operating frequency in Hz
- * @returns {object} Updated mode object
+ * Compute and populate all propagation parameters (β, α, vp, vg, Z, vp*vg) on a single mode object.
+ * Branches between 'Propagating', 'Evanescent', and 'At Cutoff' regimes based on f vs fc.
  */
 function computePropagation(mode, f) {
     const fc = mode.cutoffFrequencyHz;
@@ -172,19 +143,16 @@ function computePropagation(mode, f) {
 }
 
 /**
- * Run propagation calculations for all modes.
- * @param {Array} modes - Array of mode objects
- * @param {number} f    - Operating frequency in Hz
- * @returns {Array} Modes with propagation parameters filled
+ * Compute propagation parameters for every mode in the array at operating frequency f (Hz).
+ * Clones each mode object first so the input array is not mutated in place.
  */
 function computeAllPropagation(modes, f) {
     return modes.map(m => computePropagation(Object.assign({}, m), f));
 }
 
 /**
- * Find the dominant mode (lowest cutoff frequency).
- * @param {Array} modes - Sorted array of mode objects
- * @returns {object|null} Dominant mode
+ * Find the dominant mode in the array (the mode with the lowest cutoff frequency).
+ * Returns null if the mode list is empty.
  */
 function findDominantMode(modes) {
     if (!modes || modes.length === 0) return null;
@@ -192,10 +160,8 @@ function findDominantMode(modes) {
 }
 
 /**
- * Find modes with nearly identical cutoff frequencies.
- * @param {Array} modes - Mode objects
- * @param {number} tolHz - Absolute tolerance in Hz (default 1 MHz)
- * @returns {Array} Groups of degenerate modes
+ * Group modes whose cutoff frequencies are within tolHz (default 1 MHz) of each other.
+ * Returns only groups containing two or more degenerate modes.
  */
 function findDegenerateModes(modes, tolHz = 1e6) {
     const groups = [];
@@ -218,9 +184,8 @@ function findDegenerateModes(modes, tolHz = 1e6) {
 }
 
 /**
- * Find mode with highest phase velocity among propagating modes.
- * @param {Array} modes
- * @returns {object|null}
+ * Find the propagating mode with the highest phase velocity vp.
+ * Returns null if no modes are currently propagating.
  */
 function findHighestPhaseVelocityMode(modes) {
     const prop = modes.filter(m => m.propagationStatus === 'Propagating');
@@ -229,9 +194,8 @@ function findHighestPhaseVelocityMode(modes) {
 }
 
 /**
- * Find mode with lowest group velocity among propagating modes.
- * @param {Array} modes
- * @returns {object|null}
+ * Find the propagating mode with the lowest group velocity vg.
+ * Returns null if no modes are currently propagating.
  */
 function findLowestGroupVelocityMode(modes) {
     const prop = modes.filter(m => m.propagationStatus === 'Propagating');

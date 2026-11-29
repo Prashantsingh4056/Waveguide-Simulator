@@ -99,9 +99,9 @@ function drawWaveguideCrossSection(svgId, aMM, bMM, selectedMode) {
 }
 
 /**
- * Generate SVG field pattern for a given mode (illustrative but physically consistent).
- * TE modes: transverse E field lines (sinusoidal).
- * TM modes: transverse E field lines converge to center.
+ * Generate SVG markup for the 2D field pattern overlay inside the cross-section rectangle.
+ * TE modes render sinusoidal E-field lines and H-field dot/cross markers; TM modes render concentric ellipses.
+ * Returns an SVG fragment string — does not write to the DOM directly.
  */
 function drawFieldPattern(gX, gY, gW, gH, mode) {
     const { type, m, n } = mode;

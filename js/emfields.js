@@ -11,12 +11,8 @@ const EM_EPS0 = 1 / (EM_MU0 * EM_C * EM_C);
 const EM_ETA0 = Math.sqrt(EM_MU0 / EM_EPS0); // ~376.7303 Ω
 
 /**
- * Compute modal wave parameters for a given mode, geometry, and frequency.
- * @param {object} mode - { modeName, type ('TE'|'TM'), m, n, cutoffFrequencyHz }
- * @param {number} aM   - Broad dimension in meters
- * @param {number} bM   - Narrow dimension in meters
- * @param {number} fHz  - Operating frequency in Hz
- * @returns {object} Modal parameters needed for 3D & 2D field evaluation
+ * Precompute modal wave numbers (kx, ky, kc), propagation/attenuation constants, and Maxwell field coefficients.
+ * Bundles everything needed to evaluate 3D and 2D fields for a given mode, geometry, and operating frequency.
  */
 function computeModeFieldParams(mode, aM, bM, fHz) {
     const { m, n, type } = mode;
@@ -82,14 +78,8 @@ function computeModeFieldParams(mode, aM, bM, fHz) {
 }
 
 /**
- * Evaluate all 6 electromagnetic field components and magnitudes at (x, y, z) and phase phi.
- * Coordinates: 0 <= x <= aM, 0 <= y <= bM, 0 <= z <= L.
- * @param {object} p     - Output of computeModeFieldParams
- * @param {number} x     - X position (m)
- * @param {number} y     - Y position (m)
- * @param {number} z     - Z position (m)
- * @param {number} phi   - Time phase ωt (radians)
- * @returns {{ Ex: number, Ey: number, Ez: number, Hx: number, Hy: number, Hz: number, Emag: number, Hmag: number }}
+ * Evaluate all six electromagnetic field components (Ex, Ey, Ez, Hx, Hy, Hz) and magnitudes at (x, y, z, φ).
+ * Handles Propagating, Evanescent (exponential decay e^-αz), and At Cutoff regimes using TE/TM modal equations.
  */
 function evaluateFieldAt(p, x, y, z, phi) {
     const cx = Math.cos(p.kx * x);
@@ -169,11 +159,8 @@ function evaluateFieldAt(p, x, y, z, phi) {
 }
 
 /**
- * Select the scalar value to visualize from a field evaluation result.
- * @param {object} f         - Result of evaluateFieldAt
- * @param {string} fieldType - 'E' | 'H'
- * @param {string} component - 'mag' | 'Ex' | 'Ey' | 'Ez' | 'Hx' | 'Hy' | 'Hz'
- * @returns {number} Non-negative magnitude for CST-style rainbow mapping
+ * Extract the non-negative scalar field magnitude for rainbow color mapping from an evaluated field object.
+ * Returns |E| or |H| when component is 'mag', or the absolute value of the requested Cartesian component.
  */
 function pickFieldValue(f, fieldType, component) {
     if (component === 'mag') {
@@ -183,11 +170,8 @@ function pickFieldValue(f, fieldType, component) {
 }
 
 /**
- * Compute theoretical peak field value across the volume for consistent color-scale normalization.
- * @param {object} p         - Modal parameters
- * @param {string} fieldType - 'E' | 'H'
- * @param {string} component - 'mag' | 'Ex' | 'Ey' | 'Ez' | 'Hx' | 'Hy' | 'Hz'
- * @returns {number} Peak value (> 0)
+ * Sample the waveguide volume across multiple phases to find the global peak field value.
+ * Used to normalize the 3D and 2D rainbow color scale consistently across animation frames.
  */
 function computePeakScale(p, fieldType, component) {
     let peak = 0;
@@ -212,14 +196,8 @@ function computePeakScale(p, fieldType, component) {
 }
 
 /**
- * CST Studio Suite style 5-stop rainbow colormap:
- * 0.00 -> Blue   (0, 0, 255)
- * 0.25 -> Cyan   (0, 255, 255)
- * 0.50 -> Green  (0, 255, 0)
- * 0.75 -> Yellow (255, 255, 0)
- * 1.00 -> Red    (255, 0, 0)
- *
- * Writes normalized RGB [0..1] into outArr at offset idx.
+ * Map a normalized field intensity t in [0, 1] to a 5-stop CST-style rainbow RGB color (blue → cyan → green → yellow → red).
+ * Writes the resulting [0..1] RGB triplet directly into outArr starting at offset idx.
  */
 function writeRainbowRGB(t, outArr, idx) {
     const c = t < 0 ? 0 : (t > 1 ? 1 : t);
